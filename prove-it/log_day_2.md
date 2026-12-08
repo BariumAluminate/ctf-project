@@ -27,7 +27,7 @@
         ```
 - Now let's solve the first part
 	- As I check in https://vi.wikipedia.org/wiki/S%E1%BB%91_h%E1%BB%8Dc_m%C3%B4_%C4%91un, there's an interesting part: ![Lagrange](asset/larange.png)
-	- Even though we can't solve it with just this, but we know it can ben call as f(x) = 0 (mod p)
+	- Even though we can't solve it with just this, but we know it can be called as f(x) = 0 (mod p)
 	- In the writeup, the author has mentioned about the roots() function. Let's check the document about roots(): ![root function](asset/roots.png)
 	- Now we knows roots will help us to find s if we can define what kind of equation ${\sum ^{len(target)} _{i = 0} ({s^{7 - i}}* target[i] ) - {ts} = kp}$ is.
 	- In the write up, he call this equation P.\<x> = PolynomialRing(Zmod(p)). So what is polynomal Ring? What is Zmod?
