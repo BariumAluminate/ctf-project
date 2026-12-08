@@ -1,0 +1,39 @@
+# Prove It - LaCTF 2024
+
+- Link :https://github.com/uclaacm/lactf-archive/tree/main/2024/crypto/prove-it
+- Process: 
+  - Because this problem is already outdated, I will read the description in github. 
+    - Description: He's just snarking at me, menacingly!  `{{nc}}`
+  - The nc symbols means that we need to use netcat to connect. Let's simulate it in my own PC (OS: Fedora 45, use docker to simulate)
+    - First, use `cd **/lactf-archive/2024/crypto/prove-it` to get to the folder I have already cloned
+    - Use ls to see what we have: ![ls result](asset/ls.png)
+    - There's a Dockerfile file. Create an docker image from it using `docker build -t prove-it .`
+    - Run the image with `docker run --privileged -d -p 5000:5000 prove-it`
+    - Use `docker ps` to check if the image is running ![Evidence for docker running](asset/docker_run.png)
+  - Read the challenge.yaml again. We are provided a file name server.py. my hypothesis is that the netcat will run this file.
+    - Use `nc localhost 5000` to test ![Netcat](asset/netcat_test.png)
+    - Try typing 3. The netcat doesn't give us anything
+    - Try reading server.py, it seems that my hypothesis is correct
+  - Based on the code, the condition to win is that we need to guess the correct value of f, h, fa.
+    - The condition to get the 'nope' message is f <= 1 or h <= 1 or fa <=1 or f == p-1 or h == p-1 or fa == p-1
+    - The condition to get `failed! The target was {ts}` is that pow(f, alpha, p) != fa or f != pow(h, ts, p)
+    - Let's check the value of p:
+      - Use https://www.alpertron.com.ar/ECM.HTM to check if p is prime or not. The result is that it is prime ![Prime check](asset/primeP.png)
+      - So the 'nope' message prevent us to use small fermat's theory to solve.
+      - The second condition is what we need to do to get the flag.
+    - Also if we try to guess the third time, the code will give us the message "Fool me once shame on you, fool me twice shame on me"
+    - Check how f is created: f = int(input("give me your evaluation of f(s) > ")) % p
+      - So f = our first input % p
+    - h = our second input % p
+    - fa =our third input % p
+    - The condition to get flag is ${f^ \alpha \mod p == fa}$ and ${f == h^{ts} \mod p}$
+    - `ts = sum([(pow(s,7 - i, p) * target[i]) % p for i in range(len(target))]) % p` or in math symbols: 
+      ${{ts} = \sum ^{len(target)} _{i = 0} {(s^{7 - i} \mod p)}* target[i]}$
+    - Check target array, target array is a random number array with the value is in range 1 to p
+    - When the first and second check is fail, it will show us ts value and the target array , then recreate another ts with another target array
+  - So, at the start of the program, it gives us the ss array (which is the array of ${g ^ {s ^ i} \mod p}$), alpha \* s array (which is the array of ${g^{\alpha  {s ^ i}} \mod p}$), and the target array. We need to find f, h, f(alpha * s) to get the flag.
+  - Sorry, I typed the wrong ts function. It is ${{ts} = \sum ^{len(target)} _{i = 0} ({s^{7 - i}}* target[i]) \mod p}$
+  - From the this function, we have ${{ts} - \sum ^{len(target)} _{i = 0} ({s^{7 - i}}* target[i]) = kp}$
+  - At this part I have no idea to get a and s, so I will read the writeup. Writeup link: https://hackmd.io/community/@nhatviet/SkUT_IlkA?utm_source=preview-mode&utm_medium=rec
+  - The author of this writeup points out 2 thing to get s and a. First is from the ts formula I have written. Second is from ss and as: because ${ss[0]=g^{s}\mod p}$ and ${as[0] = g^{\alpha s^i}\mod p}$ , so ${as[0] = (ss[0])^\alpha \mod p}$
+  - To solve the problem, we need to check the sagemath document. Link of the document: https://doc.sagemath.org/html/en/tutorial/
